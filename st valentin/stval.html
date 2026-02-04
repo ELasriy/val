@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Valentine?</title>
+  <style>
+    :root{
+      --bg:#f7c7d3;
+      --card:#ffffff;
+      --text:#1a1a1a;
+      --yes:#ff3b7a;
+      --no:#e9e9ee;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      background: radial-gradient(circle at 30% 20%, #ffd8e3, var(--bg));
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color:var(--text);
+    }
+
+    .card{
+      width:min(720px, 92vw);
+      background: rgba(255,255,255,.88);
+      border-radius: 22px;
+      padding: 28px 22px 26px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.12);
+      position: relative;
+      overflow:hidden;
+    }
+
+    /* 🔥 NOUVEL "EMOJI" IMAGE */
+    .emojiTop{
+      width: 110px;
+      height: 110px;
+      margin: 0 auto 10px;
+      display: block;
+      object-fit: contain;
+      user-select: none;
+      -webkit-user-drag: none;
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,.12));
+    }
+
+    h1{
+      text-align:center;
+      font-weight: 800;
+      margin: 8px 0 18px;
+      letter-spacing:-.02em;
+      font-size: clamp(22px, 3.5vw, 36px);
+    }
+    .sub{
+      text-align:center;
+      font-size: 12px;
+      opacity:.6;
+      margin-top: 10px;
+      user-select:none;
+    }
+
+    /* Zone des boutons */
+    .arena{
+      position:relative;
+      height: 120px;
+      margin-top: 6px;
+    }
+
+    .btn{
+      border:0;
+      padding: 14px 22px;
+      border-radius: 999px;
+      cursor:pointer;
+      font-weight: 800;
+      font-size: 16px;
+      transition: transform .12s ease, filter .12s ease;
+      user-select:none;
+      touch-action: manipulation;
+      position:absolute;
+      left:50%;
+      transform: translateX(-50%);
+      will-change: transform, width, height, left, top;
+    }
+    .btn:active{ transform: translateX(-50%) scale(.98) }
+
+    .yes{
+      background: var(--yes);
+      color:white;
+      top: 10px;
+      box-shadow: 0 14px 28px rgba(255,59,122,.28);
+    }
+    .no{
+      background: var(--no);
+      color:#222;
+      top: 62px;
+      box-shadow: 0 10px 18px rgba(0,0,0,.10);
+    }
+
+    /* écran YAY */
+    .yay{
+      display:none;
+      text-align:center;
+    }
+    .yay h2{
+      margin: 4px 0 14px;
+      font-size: clamp(22px, 4vw, 40px);
+      letter-spacing:-.02em;
+    }
+    .videoWrap{
+      width:min(520px, 92%);
+      margin: 0 auto;
+      border-radius: 18px;
+      overflow:hidden;
+      box-shadow: 0 14px 40px rgba(0,0,0,.18);
+      background:#000;
+    }
+    video{
+      width:100%;
+      height:auto;
+      display:block;
+    }
+
+    /* confettis léger */
+    .confetti{
+      position:absolute; inset:-30px;
+      background:
+        radial-gradient(circle, rgba(255,59,122,.35) 1px, transparent 2px) 0 0/22px 22px,
+        radial-gradient(circle, rgba(255,220,90,.35) 1px, transparent 2px) 12px 8px/26px 26px,
+        radial-gradient(circle, rgba(120,200,255,.25) 1px, transparent 2px) 6px 16px/28px 28px;
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .35s ease;
+    }
+    .card.party .confetti{ opacity:1; }
+  </style>
+</head>
+
+<body>
+  <div class="card" id="card">
+    <div class="confetti"></div>
+
+    <div id="screenAsk">
+
+      <!-- ✅ ICI : ton image (mets rose.png dans le dossier) -->
+      <img class="emojiTop" src="rose.png" alt="emoji rose" />
+
+      <h1><span id="name">Kholoud</span> will you be my valentine?</h1>
+
+      <div class="arena" id="arena">
+        <button class="btn yes" id="yesBtn">Yes</button>
+        <button class="btn no" id="noBtn">No</button>
+      </div>
+
+      <div class="sub">Faut arreter de le poursuivre "no"</div>
+    </div>
+
+    <div class="yay" id="screenYay">
+      <h1><span id="name2">Kholoud</span> will you be my valentine?</h1>
+      <h2>OUIIIIIIIII! 🎉</h2>
+
+      <div class="videoWrap">
+        <video id="yayVideo" controls autoplay playsinline loop>
+          <source src="myvideo.mp4" type="video/mp4" />
+          Ton navigateur ne supporte pas la vidéo.
+        </video>
+      </div>
+
+      <div class="sub">Je taime ❤️</div>
+    </div>
+  </div>
+
+  <script>
+    // ====== PERSONNALISATION RAPIDE ======
+    const PERSON_NAME = "Kholoud";     // <- change ici
+    // ====================================
+
+    const card = document.getElementById("card");
+    const nameSpan1 = document.getElementById("name");
+    const nameSpan2 = document.getElementById("name2");
+    nameSpan1.textContent = PERSON_NAME;
+    nameSpan2.textContent = PERSON_NAME;
+
+    const arena = document.getElementById("arena");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn  = document.getElementById("noBtn");
+
+    const screenAsk = document.getElementById("screenAsk");
+    const screenYay = document.getElementById("screenYay");
+
+    // état des "tailles"
+    let noScale = 1.0;
+    let yesScale = 1.0;
+
+    // position actuelle du bouton "No"
+    let noPos = { x: 0.5, y: 0.62 }; // ratio dans l'arena (0..1)
+
+    function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
+
+    function placeNoButton() {
+      const rect = arena.getBoundingClientRect();
+      const w = rect.width, h = rect.height;
+
+      // Convertit noPos (ratio) en px, en gardant le bouton dans l'arena
+      const btnRect = noBtn.getBoundingClientRect();
+      const bw = btnRect.width, bh = btnRect.height;
+
+      const xPx = clamp(noPos.x * w, bw/2 + 8, w - bw/2 - 8);
+      const yPx = clamp(noPos.y * h, bh/2 + 8, h - bh/2 - 8);
+
+      noBtn.style.left = `${xPx}px`;
+      noBtn.style.top  = `${yPx}px`;
+      noBtn.style.transform = `translate(-50%, -50%) scale(${noScale})`;
+    }
+
+    function placeYesButton() {
+      // Yes reste centré, mais scale augmente
+      yesBtn.style.left = `50%`;
+      yesBtn.style.top  = `18px`;
+      yesBtn.style.transform = `translateX(-50%) scale(${yesScale})`;
+    }
+
+    // Initial placement after layout
+    requestAnimationFrame(() => {
+      // Set absolute coordinates mode for No
+      noBtn.style.left = "50%";
+      noBtn.style.top = "78px";
+      noBtn.style.transform = "translate(-50%, -50%) scale(1)";
+      // convert to ratio based on actual
+      const rect = arena.getBoundingClientRect();
+      const nb = noBtn.getBoundingClientRect();
+      noPos.x = (nb.left + nb.width/2 - rect.left) / rect.width;
+      noPos.y = (nb.top + nb.height/2 - rect.top) / rect.height;
+      placeNoButton();
+      placeYesButton();
+    });
+
+    function fleeFrom(pointX, pointY) {
+      // centre du bouton No
+      const nb = noBtn.getBoundingClientRect();
+      const cx = nb.left + nb.width/2;
+      const cy = nb.top + nb.height/2;
+
+      const dx = cx - pointX;
+      const dy = cy - pointY;
+
+      // plus le curseur est proche, plus ça fuit
+      const dist = Math.max(1, Math.hypot(dx, dy));
+      const strength = clamp(220 / dist, 0.6, 2.2);
+
+      // direction de fuite (normalisée)
+      const ux = dx / dist;
+      const uy = dy / dist;
+
+      // convertit en ratio dans l'arena
+      const move = 0.10 * strength;
+      noPos.x = clamp(noPos.x + ux * move, 0.05, 0.95);
+      noPos.y = clamp(noPos.y + uy * move, 0.20, 0.95);
+
+      // scales progressifs
+      noScale = clamp(noScale - 0.06, 0.35, 1.0);
+      yesScale = clamp(yesScale + 0.07, 1.0, 2.2);
+
+      placeNoButton();
+      placeYesButton();
+    }
+
+    // Déclenchement quand on s'approche du bouton No (souris)
+    arena.addEventListener("mousemove", (e) => {
+      const nb = noBtn.getBoundingClientRect();
+      const dist = Math.hypot(
+        (nb.left + nb.width/2) - e.clientX,
+        (nb.top + nb.height/2) - e.clientY
+      );
+
+      // zone de "danger"
+      if (dist < 140) fleeFrom(e.clientX, e.clientY);
+    });
+
+    // Si l’utilisateur arrive à cliquer No (rare), on le fait quand même fuir
+    noBtn.addEventListener("pointerenter", (e) => fleeFrom(e.clientX, e.clientY));
+    noBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      fleeFrom(e.clientX, e.clientY);
+    });
+
+    // YES → écran YAY
+    yesBtn.addEventListener("click", () => {
+      card.classList.add("party");
+      screenAsk.style.display = "none";
+      screenYay.style.display = "block";
+
+      // essaye de lancer la vidéo (autoplay dépend du navigateur)
+      const v = document.getElementById("yayVideo");
+      if (v) v.play().catch(()=>{});
+    });
+
+    // Reposition si resize
+    window.addEventListener("resize", () => {
+      placeNoButton();
+      placeYesButton();
+    });
+  </script>
+</body>
+</html>
